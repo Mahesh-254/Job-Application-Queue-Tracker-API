@@ -91,3 +91,20 @@ def test_full_application_lifecycle_and_duplicate_block():
     # Delete
     del_res = client.delete(f"/applications/{app_id}", headers=headers)
     assert del_res.status_code == 204
+
+def test_applier_cannot_delete_application():
+    reviewer_headers = get_auth_headers()
+    create_res = client.post(
+        "/applications",
+        json={"client_name": "Mahesh", "company_name": "Swiggy", "role_title": "Backend Dev"},
+        headers=reviewer_headers,
+    )
+    assert create_res.json()["created_by"] == "testuser"
+    app_id = create_res.json()["id"]
+
+    client.post("/register", json={"username": "applier1", "password": "password123", "role": "applier"})
+    login_res = client.post("/login", data={"username": "applier1", "password": "password123"})
+    applier_headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
+    del_res = client.delete(f"/applications/{app_id}", headers=applier_headers)
+    assert del_res.status_code == 403

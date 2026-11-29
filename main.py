@@ -12,7 +12,7 @@ app = FastAPI(title="Job Application & Queue Tracker API")
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "day": 9, "database": "connected"}
+    return {"status": "ok", "day": 10, "database": "connected"}
 
 @app.post("/register", response_model=schemas.UserResponse, status_code=201)
 def register_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
@@ -22,7 +22,7 @@ def register_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db_user = models.User(
         username=user.username,
         hashed_password=auth.hash_password(user.password),
-        role=user.role,
+        role=user.role.value,
     )
     db.add(db_user)
     db.commit()
@@ -58,7 +58,10 @@ def create_application(
             detail="Duplicate application: client already applied for this role at this company",
         )
 
-    db_app = models.Application(**application.model_dump())
+    db_app = models.Application(
+        **application.model_dump(),
+        created_by=current_user.username,
+    )
     db.add(db_app)
     db.commit()
     db.refresh(db_app)
@@ -130,7 +133,7 @@ def update_application(
 def delete_application(
     app_id: int,
     db: Session = Depends(get_db),
-    current_user: models.User = Depends(auth.get_current_user),
+    reviewer: models.User = Depends(auth.require_reviewer),
 ):
     db_app = db.query(models.Application).filter(models.Application.id == app_id).first()
     if not db_app:

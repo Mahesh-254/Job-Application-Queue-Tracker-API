@@ -10,6 +10,7 @@ class Application(Base):
     company_name = Column(String, index=True, nullable=False)
     role_title = Column(String, index=True, nullable=False)
     status = Column(String, default="Submitted")  # Submitted, Interview, Rejected, Offer
+    created_by = Column(String, default="system", nullable=False)
     applied_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 class User(Base):
