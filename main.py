@@ -2,7 +2,7 @@ from fastapi import FastAPI, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from typing import List, Optional
+from typing import Optional
 import models, schemas, auth
 from database import engine, get_db
 
@@ -12,7 +12,8 @@ app = FastAPI(title="Job Application & Queue Tracker API")
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "day": 10, "database": "connected"}
+    db_type = "postgresql" if engine.url.drivername.startswith("postgresql") else "sqlite"
+    return {"status": "ok", "day": 11, "database": db_type}
 
 @app.post("/register", response_model=schemas.UserResponse, status_code=201)
 def register_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
@@ -67,7 +68,7 @@ def create_application(
     db.refresh(db_app)
     return db_app
 
-@app.get("/applications", response_model=List[schemas.ApplicationResponse])
+@app.get("/applications", response_model=schemas.PaginatedApplicationResponse)
 def list_applications(
     client_name: Optional[str] = None,
     role_title: Optional[str] = None,
@@ -84,7 +85,10 @@ def list_applications(
         query = query.filter(models.Application.role_title.ilike(f"%{role_title}%"))
     if status:
         query = query.filter(models.Application.status == status.value)
-    return query.offset(skip).limit(limit).all()
+
+    total = query.count()
+    items = query.offset(skip).limit(limit).all()
+    return {"total": total, "skip": skip, "limit": limit, "items": items}
 
 @app.get("/applications/stats/summary")
 def get_application_stats(

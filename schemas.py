@@ -1,6 +1,6 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 from enum import Enum
 
 class ApplicationStatus(str, Enum):
@@ -34,6 +34,8 @@ class ApplicationUpdate(BaseModel):
     status: Optional[ApplicationStatus] = None
 
 class ApplicationResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     client_name: str
     company_name: str
@@ -42,8 +44,11 @@ class ApplicationResponse(BaseModel):
     created_by: str
     applied_at: datetime
 
-    class Config:
-        from_attributes = True
+class PaginatedApplicationResponse(BaseModel):
+    total: int
+    skip: int
+    limit: int
+    items: List[ApplicationResponse]
 
 class UserCreate(BaseModel):
     username: str = Field(..., min_length=3)
@@ -51,12 +56,11 @@ class UserCreate(BaseModel):
     role: UserRole = UserRole.APPLIER
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     username: str
     role: UserRole
-
-    class Config:
-        from_attributes = True
 
 class Token(BaseModel):
     access_token: str
