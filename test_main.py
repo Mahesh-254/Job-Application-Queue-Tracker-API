@@ -45,7 +45,7 @@ def test_health_check():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
-    assert response.json()["day"] == 11
+    assert response.json()["day"] == 12
 
 def test_unauthenticated_access_blocked():
     response = client.get("/applications")

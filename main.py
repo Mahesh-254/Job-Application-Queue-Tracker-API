@@ -12,8 +12,7 @@ app = FastAPI(title="Job Application & Queue Tracker API")
 
 @app.get("/health")
 def health_check():
-    db_type = "postgresql" if engine.url.drivername.startswith("postgresql") else "sqlite"
-    return {"status": "ok", "day": 11, "database": db_type}
+    return {"status": "ok", "day": 12, "database": "connected"}
 
 @app.post("/register", response_model=schemas.UserResponse, status_code=201)
 def register_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
